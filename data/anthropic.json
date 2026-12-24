@@ -1,0 +1,51 @@
+{
+  "generated_at": "2026-12-24T10:21:49Z",
+  "clean_room": true,
+  "inspired_by": "LEXUGE/robotic (original repository removed; no code copied)",
+  "sources": [
+    "https://claude.com/crawling/bots.json",
+    "https://rdap.arin.net/registry/entity/AP-2440",
+    "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS4167&min_peers_seeing=10",
+    "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS60808&min_peers_seeing=10",
+    "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS399358&min_peers_seeing=10",
+    "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS400243&min_peers_seeing=10",
+    "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS401551&min_peers_seeing=10"
+  ],
+  "asns": [
+    4167,
+    60808,
+    399358,
+    400243,
+    401551
+  ],
+  "prefixes": {
+    "ipv4": [
+      "34.152.124.140/32",
+      "34.153.21.190/32",
+      "34.162.27.34/32",
+      "34.162.86.102/32",
+      "34.162.90.102/32",
+      "34.162.111.78/32",
+      "34.162.153.71/32",
+      "34.162.191.81/32",
+      "34.162.230.222/32",
+      "34.162.244.71/32",
+      "34.186.252.4/32",
+      "136.79.143.251/32",
+      "136.83.20.215/32",
+      "153.61.208.192/27",
+      "160.79.104.0/23",
+      "209.249.57.0/24",
+      "216.73.216.0/22"
+    ],
+    "ipv6": [
+      "2607:6bc0::/48",
+      "2607:6bc0:11::/48"
+    ]
+  },
+  "counts": {
+    "ipv4": 17,
+    "ipv6": 2,
+    "total": 19
+  }
+}

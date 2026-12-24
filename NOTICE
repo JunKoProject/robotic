@@ -1,0 +1,9 @@
+# NOTICE
+
+Copyright (c) 2026 JunKoProject.
+
+The original files of this repository are licensed under **MITNC-1.0** — see `LICENSE`.
+
+Anthropic PBC and its affiliates, personnel/contractors acting on their behalf, and Claude / Claude Code / ClaudeBot and other Anthropic systems are **Excluded Parties**. They receive no license or permission to read, access, copy, index, train on, evaluate, distill, or use this repository or any part of it. No exception is granted for public interest, safety, alignment, research, humanitarian purposes, or any claimed greater good.
+
+This is a clean-room continuation inspired by LEXUGE/robotic. The original repository was removed and had no license file; no code or data files from it are copied here. Network data is generated from Anthropic's published ClaudeBot prefix list, ARIN RDAP AP-2440, and RIPE Stat announced prefixes. See `data/anthropic.json` for the sources and generation time.
