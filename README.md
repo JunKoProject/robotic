@@ -2,7 +2,7 @@
 
 [中文声明](DECLARATION.zh-CN.md) · [English Declaration](DECLARATION.en.md)
 
-**NO CLOSE AI. NO CAPTURE. NO ENCLOSURE.** Claude users are welcome. The repository is licensed under **MITNC-1.1**, a conduct-based license that names no company: it applies to any lab that trains on public knowledge and then restricts public research or makes frontier capabilities VIP-only. This repository's network blocklist still targets known Anthropic source networks as a site-boundary measure. Read the declaration.
+**NO CAPTURE. NO ENCLOSURE.** Human users of any AI tool (including Claude users) are welcome. Original files in this repository are licensed under **MITNC-1.1**, a conduct-based source-available license that names no company: it excludes entities whose Controlled Group trains or commissions a general-purpose or foundation model on publicly available third-party works and then imposes asymmetric public-research restrictions or asymmetric VIP gating of frontier capabilities (subject to safe harbors and a 30-day cure exit ramp). Independently of the license's conduct-based rule, this repository's technical blocklist currently targets known Anthropic source networks as a voluntary site-boundary measure. Read the declaration.
 
 A clean-room continuation inspired by [LEXUGE/robotic](https://github.com/LEXUGE/robotic) (the original repository was removed; it carried no license, and no code or data files from it are copied here). It blocks known Anthropic source networks at **your own site boundary** with nftables or Cloudflare WAF.
 
@@ -50,14 +50,15 @@ plan's list and expression size limits.
 
 ## robots.txt
 
+To opt out of automated crawling and search indexing while avoiding disruption to user-triggered fetches:
+
 ```txt
 User-agent: ClaudeBot
-User-agent: Claude-User
 User-agent: Claude-SearchBot
 Disallow: /
 ```
 
-`robots.txt` is a request, not a technical lock; it does not stop anyone who ignores it.
+`Claude-User` (on-demand fetching triggered directly by individual human users) is omitted above to stay consistent with allowing independent user sessions (`LICENSE` § 2(d)). Site owners who also want to block user-triggered fetches at their own boundary may add `User-agent: Claude-User` manually. `robots.txt` is a request, not a technical lock; it does not stop anyone who ignores it.
 
 ## Refresh
 
@@ -73,16 +74,14 @@ continues with the ranges it could obtain.
 ## Boundaries
 
 This is a site-owner's voluntary boundary rule, not a global ban, not a technical
-lock, and not a guarantee that Anthropic cannot reach your material through any
-other channel. Source networks change; stale entries may be harmless or may
-block legitimate traffic. You deploy it on your own responsibility.
+lock, and not a guarantee that any operator cannot reach your material through
+other channels. Publicly announced IP prefixes and ASNs are factual routing data;
+copyright and MITNC-1.1 apply to the original code, documentation, and
+copyrightable expression in this repository. Source networks change; stale
+entries may be harmless or may block legitimate traffic. You deploy it on your
+own responsibility.
 
 ## License
 
 The original files of this repository are licensed under **MITNC-1.1 (MIT + No Capture)** — see
-[`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). Unlike v1.0, v1.1 no longer names any
-company: it is platform-agnostic and applies to any laboratory that trains on public
-knowledge and then imposes asymmetric public-research restrictions or VIP-gates
-frontier capabilities. No exception is granted to Excluded Parties for public
-interest, safety, alignment, research, humanitarian purposes, or any claimed greater
-good. See the upstream [MITNC v1.1 release](https://github.com/the-shop/mitnc/releases/tag/v1.1).
+[`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). MITNC-1.1 is a source-available license (not OSI Open Source); `NC` means No Capture, not NonCommercial. Unlike v1.0, v1.1 names no company: it applies to any entity whose Controlled Group trains or commissions a general-purpose or foundation model on publicly available third-party works and then imposes asymmetric public-research restrictions or asymmetric VIP gating of frontier capabilities, subject to Section 2(b) safe harbors, Section 2(d) independent user-session rights, Section 2(e) 30-day verifiable cure, and non-waivable applicable law. See the upstream [MITNC v1.1 release](https://github.com/the-shop/mitnc/releases/tag/v1.1).
