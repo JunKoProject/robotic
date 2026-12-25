@@ -4,7 +4,7 @@
 
 **NO CAPTURE. NO ENCLOSURE.** Human users of any AI tool (including Claude users) are welcome. Original files in this repository are licensed under **MITNC-1.1**, a conduct-based source-available license that names no company: it excludes entities whose Controlled Group trains or commissions a general-purpose or foundation model on publicly available third-party works and then imposes asymmetric public-research restrictions or asymmetric VIP gating of frontier capabilities (subject to safe harbors and a 30-day cure exit ramp). Independently of the license's conduct-based rule, this repository's technical blocklist currently targets known Anthropic source networks as a voluntary site-boundary measure. Read the declaration.
 
-A clean-room continuation inspired by [LEXUGE/robotic](https://github.com/LEXUGE/robotic) (the original repository was removed; it carried no license, and no code or data files from it are copied here). It blocks known Anthropic source networks at **your own site boundary** with nftables or Cloudflare WAF.
+An independent implementation from scratch inspired by [LEXUGE/robotic](https://github.com/LEXUGE/robotic) (the original repository was removed; it carried no license, and no code or data files from it are copied here). It blocks known Anthropic source networks at **your own site boundary** with nftables or Cloudflare WAF.
 
 ## Data and exports
 
@@ -71,11 +71,16 @@ changes. Review the diff before deploying, then regenerate only from the new dat
 if needed. If a source is temporarily unreachable, the script reports it and
 continues with the ranges it could obtain.
 
+As a defensive guardrail against upstream corruption or accidental self-DoS, `data/update.py` rejects non-global ranges and overly broad prefixes shorter than IPv4 `/16` or IPv6 `/29` (logging a warning to `stderr`). If a legitimate shorter aggregate prefix is ever announced, it will be skipped unless those thresholds are adjusted.
+
 ## Boundaries
 
 This is a site-owner's voluntary boundary rule, not a global ban, not a technical
 lock, and not a guarantee that any operator cannot reach your material through
-other channels. Publicly announced IP prefixes and ASNs are factual routing data;
+other channels. Because IP and ASN firewall rules operate below the HTTP layer and
+cannot inspect `User-Agent`, blocking shared egress ranges may also block
+user-triggered fetches (such as `Claude-User`) originating from those same networks,
+independently of `robots.txt` or `LICENSE` § 2(d). Publicly announced IP prefixes and ASNs are factual routing data;
 copyright and MITNC-1.1 apply to the original code, documentation, and
 copyrightable expression in this repository. Source networks change; stale
 entries may be harmless or may block legitimate traffic. You deploy it on your

@@ -3,7 +3,7 @@
 # Rights-Reserved: TDM reserved under EU 2019/790 Art. 4(3), subject to LICENSE
 """Refresh the Anthropic source-network blocklist and all exports.
 
-Clean-room implementation, standard library only. Public inputs:
+Independent implementation from scratch, standard library only. Public inputs:
   - https://claude.com/crawling/bots.json
   - https://rdap.arin.net/registry/entity/AP-2440
   - https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS{asn}
@@ -22,14 +22,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 CLOUDFLARE = ROOT / "cloudflare"
-USER_AGENT = "robotic-cleanroom/1.0 (+https://github.com/JunKoProject/robotic)"
+USER_AGENT = "robotic-refresh/1.1 (+https://github.com/JunKoProject/robotic)"
 BOTS_URL = "https://claude.com/crawling/bots.json"
 RDAP_URL = "https://rdap.arin.net/registry/entity/AP-2440"
 RIPE_URL = "https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS{asn}&min_peers_seeing=10"
 
-# Known Anthropic-registered ASNs from ARIN's AP-2440 entity. RDAP discovery
-# is preferred; these anchors keep the list usable if RDAP is temporarily down.
-KNOWN_ASNS = {4167, 60808, 399358, 400243, 401551}
+# Fallback ASNs if ARIN RDAP discovery is temporarily unavailable.
+FALLBACK_ASNS = {4167, 60808, 399358, 400243, 401551}
+
+# Defensive guardrails against upstream corruption or overly broad prefixes.
+MAX_RESPONSE_BYTES = 10 * 1024 * 1024  # 10 MiB
+MIN_IPV4_PREFIXLEN = 16
+MIN_IPV6_PREFIXLEN = 29
+CLOUDFLARE_INLINE_WARN_BYTES = 4096
+
+IPNetwork = ipaddress.IPv4Network | ipaddress.IPv6Network
 
 
 def fetch(url: str, timeout: int = 45) -> bytes:
@@ -38,96 +45,54 @@ def fetch(url: str, timeout: int = 45) -> bytes:
         headers={"User-Agent": USER_AGENT, "Accept": "application/json, text/plain, */*"},
     )
     with urllib.request.urlopen(req, timeout=timeout) as response:
-        return response.read()
+        data = response.read(MAX_RESPONSE_BYTES + 1)
+        if len(data) > MAX_RESPONSE_BYTES:
+            raise ValueError(f"response from {url} exceeded {MAX_RESPONSE_BYTES} bytes")
+        return data
 
 
 def fetch_json(url: str):
     return json.loads(fetch(url).decode("utf-8"))
 
 
-def as_network(value: str):
-    return ipaddress.ip_network(value.strip(), strict=False)
+def parse_safe_network(value: str, source_label: str) -> IPNetwork | None:
+    try:
+        net = ipaddress.ip_network(value.strip(), strict=False)
+    except ValueError as exc:
+        print(f"warning: skipping invalid prefix {value!r} from {source_label}: {exc}", file=sys.stderr)
+        return None
+
+    if not net.is_global:
+        print(f"warning: skipping non-global prefix {net} from {source_label}", file=sys.stderr)
+        return None
+
+    min_len = MIN_IPV4_PREFIXLEN if net.version == 4 else MIN_IPV6_PREFIXLEN
+    if net.prefixlen < min_len:
+        print(
+            f"warning: skipping overly broad prefix {net} (< /{min_len}) from {source_label}",
+            file=sys.stderr,
+        )
+        return None
+
+    return net
 
 
-def collapse(nets):
-    v4 = list(ipaddress.collapse_addresses([n for n in nets if n.version == 4]))
-    v6 = list(ipaddress.collapse_addresses([n for n in nets if n.version == 6]))
+def collapse(nets: set[IPNetwork]) -> tuple[list[ipaddress.IPv4Network], list[ipaddress.IPv6Network]]:
+    v4 = list(ipaddress.collapse_addresses([n for n in nets if isinstance(n, ipaddress.IPv4Network)]))
+    v6 = list(ipaddress.collapse_addresses([n for n in nets if isinstance(n, ipaddress.IPv6Network)]))
     return v4, v6
 
 
-def main() -> int:
-    sources: list[str] = []
-    nets: set = set()
+def atomic_write_text(path: Path, content: str) -> None:
+    tmp = path.with_name(f".{path.name}.tmp")
+    tmp.write_text(content, encoding="utf-8")
+    tmp.replace(path)
 
-    bots = fetch_json(BOTS_URL)
-    sources.append(BOTS_URL)
-    for item in bots.get("prefixes", []):
-        for key in ("ipv4Prefix", "ipv6Prefix"):
-            if item.get(key):
-                nets.add(as_network(item[key]))
 
-    asns: set[int] = set()
-    try:
-        rdap = fetch_json(RDAP_URL)
-        sources.append(RDAP_URL)
-        for item in rdap.get("autnums", []):
-            start = int(item["startAutnum"])
-            end = int(item["endAutnum"])
-            if end >= start and end - start <= 100000:
-                asns.update(range(start, end + 1))
-    except Exception as exc:
-        print(f"warning: RDAP discovery failed: {exc}", file=sys.stderr)
-    asns.update(KNOWN_ASNS)
-
-    for asn in sorted(asns):
-        url = RIPE_URL.format(asn=asn)
-        try:
-            payload = fetch_json(url)
-            prefixes = payload.get("data", {}).get("prefixes", [])
-            for item in prefixes:
-                nets.add(as_network(item["prefix"]))
-            sources.append(url)
-            print(f"AS{asn}: {len(prefixes)} announced prefixes")
-        except Exception as exc:
-            print(f"warning: AS{asn} prefix lookup failed: {exc}", file=sys.stderr)
-
-    v4, v6 = collapse(nets)
-    all_nets = v4 + v6
-    generated_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
-
-    DATA.mkdir(parents=True, exist_ok=True)
-    CLOUDFLARE.mkdir(parents=True, exist_ok=True)
-
-    document = {
-        "generated_at": generated_at,
-        "clean_room": True,
-        "inspired_by": "LEXUGE/robotic (original repository removed; no code copied)",
-        "sources": sources,
-        "asns": sorted(asns),
-        "prefixes": {
-            "ipv4": [str(n) for n in v4],
-            "ipv6": [str(n) for n in v6],
-        },
-        "counts": {"ipv4": len(v4), "ipv6": len(v6), "total": len(all_nets)},
-    }
-    (DATA / "anthropic.json").write_text(
-        json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
-    )
-
-    lines = [str(n) for n in all_nets]
-    (DATA / "ips.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
-    (CLOUDFLARE / "sources.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-    asn_list = " ".join(str(a) for a in sorted(asns))
-    (CLOUDFLARE / "rule.txt").write_text(
-        f"(ip.src.asnum in {{{asn_list}}} or ip.src in $anthropic_sources)\n",
-        encoding="utf-8",
-    )
-    (CLOUDFLARE / "rule-inline.txt").write_text(
-        f"(ip.src.asnum in {{{asn_list}}} or ip.src in {{{' '.join(lines)}}})\n",
-        encoding="utf-8",
-    )
-
+def build_nftables(
+    v4: list[ipaddress.IPv4Network],
+    v6: list[ipaddress.IPv6Network],
+) -> str:
     nft: list[str] = [
         "# Generated by data/update.py. Review before loading:",
         "#   sudo nft --check --file anthropic.nft",
@@ -142,31 +107,134 @@ def main() -> int:
         "    set source_ipv4 {",
         "        type ipv4_addr",
         "        flags interval",
-        "        elements = {",
     ]
     if v4:
-        nft.append("\n".join(f"            {n}," for n in v4))
+        nft.append("        elements = {")
+        nft.extend(f"            {n}," for n in v4)
+        nft.append("        }")
     nft += [
-        "        }",
         "    }",
         "    set source_ipv6 {",
         "        type ipv6_addr",
         "        flags interval",
-        "        elements = {",
     ]
     if v6:
-        nft.append("\n".join(f"            {n}," for n in v6))
+        nft.append("        elements = {")
+        nft.extend(f"            {n}," for n in v6)
+        nft.append("        }")
     nft += [
-        "        }",
         "    }",
         "    chain input {",
         "        type filter hook input priority filter; policy accept;",
+        "        ct state established,related accept",
         "        ip saddr @source_ipv4 drop",
         "        ip6 saddr @source_ipv6 drop",
         "    }",
         "}",
     ]
-    (ROOT / "anthropic.nft").write_text("\n".join(nft) + "\n", encoding="utf-8")
+    return "\n".join(nft) + "\n"
+
+
+def main() -> int:
+    sources: list[str] = []
+    nets: set[IPNetwork] = set()
+
+    try:
+        bots = fetch_json(BOTS_URL)
+        sources.append(BOTS_URL)
+        for item in bots.get("prefixes", []):
+            for key in ("ipv4Prefix", "ipv6Prefix"):
+                raw_prefix = item.get(key)
+                if raw_prefix:
+                    parsed = parse_safe_network(raw_prefix, BOTS_URL)
+                    if parsed is not None:
+                        nets.add(parsed)
+    except Exception as exc:
+        print(f"warning: bots.json fetch failed: {exc}", file=sys.stderr)
+
+    asns: set[int] = set()
+    try:
+        rdap = fetch_json(RDAP_URL)
+        sources.append(RDAP_URL)
+        for item in rdap.get("autnums", []):
+            start = int(item["startAutnum"])
+            end = int(item["endAutnum"])
+            if end >= start and end - start <= 100000:
+                asns.update(range(start, end + 1))
+    except Exception as exc:
+        print(f"warning: RDAP discovery failed: {exc}", file=sys.stderr)
+
+    if not asns:
+        print("warning: using fallback ASN list because RDAP returned no ASNs", file=sys.stderr)
+        asns.update(FALLBACK_ASNS)
+
+    for asn in sorted(asns):
+        url = RIPE_URL.format(asn=asn)
+        try:
+            payload = fetch_json(url)
+            prefixes = payload.get("data", {}).get("prefixes", [])
+            added = 0
+            for item in prefixes:
+                raw_prefix = item.get("prefix")
+                if raw_prefix:
+                    parsed = parse_safe_network(raw_prefix, f"AS{asn}")
+                    if parsed is not None:
+                        nets.add(parsed)
+                        added += 1
+            sources.append(url)
+            print(f"AS{asn}: {added} valid announced prefixes")
+        except Exception as exc:
+            print(f"warning: AS{asn} prefix lookup failed: {exc}", file=sys.stderr)
+
+    v4, v6 = collapse(nets)
+    all_nets = v4 + v6
+    if not all_nets:
+        print("error: no valid prefixes retrieved from any source; existing files left untouched", file=sys.stderr)
+        return 1
+
+    generated_at = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+
+    DATA.mkdir(parents=True, exist_ok=True)
+    CLOUDFLARE.mkdir(parents=True, exist_ok=True)
+
+    document = {
+        "generated_at": generated_at,
+        "independent_implementation": True,
+        "inspired_by": "LEXUGE/robotic (original repository removed; no code or data copied)",
+        "sources": sources,
+        "asns": sorted(asns),
+        "prefixes": {
+            "ipv4": [str(n) for n in v4],
+            "ipv6": [str(n) for n in v6],
+        },
+        "counts": {"ipv4": len(v4), "ipv6": len(v6), "total": len(all_nets)},
+    }
+    atomic_write_text(
+        DATA / "anthropic.json",
+        json.dumps(document, indent=2, ensure_ascii=False) + "\n",
+    )
+
+    lines = [str(n) for n in all_nets]
+    atomic_write_text(DATA / "ips.txt", "\n".join(lines) + "\n")
+    atomic_write_text(CLOUDFLARE / "sources.csv", "\n".join(lines) + "\n")
+
+    asn_list = " ".join(str(a) for a in sorted(asns))
+    atomic_write_text(
+        CLOUDFLARE / "rule.txt",
+        f"(ip.src.asnum in {{{asn_list}}} or ip.src in $anthropic_sources)\n",
+    )
+
+    inline_rule = f"(ip.src.asnum in {{{asn_list}}} or ip.src in {{{' '.join(lines)}}})\n"
+    if len(inline_rule.encode("utf-8")) > CLOUDFLARE_INLINE_WARN_BYTES:
+        print(
+            f"warning: cloudflare/rule-inline.txt is {len(inline_rule.encode('utf-8'))} bytes "
+            f"(exceeds {CLOUDFLARE_INLINE_WARN_BYTES}-byte limit on some Cloudflare plans); "
+            "prefer cloudflare/rule.txt with a custom IP list",
+            file=sys.stderr,
+        )
+    atomic_write_text(CLOUDFLARE / "rule-inline.txt", inline_rule)
+
+    atomic_write_text(ROOT / "anthropic.nft", build_nftables(v4, v6))
     print(f"wrote {len(v4)} IPv4 + {len(v6)} IPv6 prefixes to {ROOT}")
     return 0
 

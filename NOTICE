@@ -8,4 +8,4 @@ Unlike MITNC-1.0, MITNC-1.1 names no company. Its **Excluded Parties** are defin
 
 This repository's technical blocklist targets known Anthropic source networks as a voluntary site-boundary measure (see `README.md` and `data/update.py`); that technical scope does not alter the conduct-based definition in `LICENSE`.
 
-This is a clean-room continuation inspired by LEXUGE/robotic. The original repository was removed and had no license file; no code or data files from it are copied here. Network data is generated from Anthropic's published ClaudeBot prefix list, ARIN RDAP AP-2440, and RIPE Stat announced prefixes. See `data/anthropic.json` for the sources and generation time.
+This is an independent implementation from scratch inspired by LEXUGE/robotic. The original repository was removed and had no license file; no code or data files from it are copied here. Network data is generated from Anthropic's published ClaudeBot prefix list, ARIN RDAP AP-2440, and RIPE Stat announced prefixes. See `data/anthropic.json` for the sources and generation time.

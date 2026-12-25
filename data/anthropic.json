@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-24T10:21:49Z",
-  "clean_room": true,
-  "inspired_by": "LEXUGE/robotic (original repository removed; no code copied)",
+  "generated_at": "2026-12-25T12:25:41Z",
+  "independent_implementation": true,
+  "inspired_by": "LEXUGE/robotic (original repository removed; no code or data copied)",
   "sources": [
     "https://claude.com/crawling/bots.json",
     "https://rdap.arin.net/registry/entity/AP-2440",
