@@ -2,7 +2,7 @@
 
 [中文声明](DECLARATION.zh-CN.md) · [English Declaration](DECLARATION.en.md)
 
-**NO CLAUDE. NO ANTHROPIC.** Claude users are welcome. Anthropic PBC, its affiliates, and Claude / Claude Code / ClaudeBot systems are excluded from access and reuse. Read the declaration.
+**NO CAPTURE. NO ENCLOSURE.** Claude users are welcome. The repository is licensed under **MITNC-1.1**, a conduct-based license that names no company: it applies to any lab that trains on public knowledge and then restricts public research or makes frontier capabilities VIP-only. This repository's network blocklist still targets known Anthropic source networks as a site-boundary measure. Read the declaration.
 
 A clean-room continuation inspired by [LEXUGE/robotic](https://github.com/LEXUGE/robotic) (the original repository was removed; it carried no license, and no code or data files from it are copied here). It blocks known Anthropic source networks at **your own site boundary** with nftables or Cloudflare WAF.
 
@@ -79,7 +79,10 @@ block legitimate traffic. You deploy it on your own responsibility.
 
 ## License
 
-The original files of this repository are licensed under **MITNC-1.0** — see
-[`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). No exception is granted to the
-Excluded Parties for public interest, safety, alignment, research, humanitarian
-purposes, or any claimed greater good.
+The original files of this repository are licensed under **MITNC-1.1 (MIT + No Capture)** — see
+[`LICENSE`](LICENSE) and [`NOTICE`](NOTICE). Unlike v1.0, v1.1 no longer names any
+company: it is platform-agnostic and applies to any laboratory that trains on public
+knowledge and then imposes asymmetric public-research restrictions or VIP-gates
+frontier capabilities. No exception is granted to Excluded Parties for public
+interest, safety, alignment, research, humanitarian purposes, or any claimed greater
+good. See the upstream [MITNC v1.1 release](https://github.com/the-shop/mitnc/releases/tag/v1.1).

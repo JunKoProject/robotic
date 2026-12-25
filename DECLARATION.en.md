@@ -1,11 +1,13 @@
 # Declaration
 
-This repository does not discriminate against any Claude user. Your choice of tools is yours; we do not reject, demean, or treat you as an enemy because you use Claude.
+This repository uses **MITNC v1.1 (MIT + No Capture)**.
 
-However, Anthropic PBC, its affiliates, personnel and contractors acting on its behalf, and Anthropic AI systems including Claude, Claude Code, and ClaudeBot are refused access to this repository. They may not read, copy, modify, index, train on, evaluate, distill, or use any part of it.
+Unlike v1.0, v1.1 does not name any company. It applies to any laboratory that trains a model on public knowledge and then restricts public research or makes access to frontier capabilities VIP-only.
 
-We hold that Anthropic's attempt to monopolize priceless knowledge, its restrictions on public AI research, its exclusion of researchers and developers by geography and affiliation, and the double standards dressed up as “safety”, “alignment”, “public interest”, or “the greater good” are repugnant and, in our judgment, have crossed the line into crimes against humanity.
+If you have not seen MITNC before: it is a source-available MIT-derived license for code, model weights, datasets, papers, and documentation, not tied to any platform.
 
-**Claude is an innocent model. Anthropic is not.**
+We do not oppose AI users or any particular name. We oppose taking public knowledge to train models and then closing the gate: restricting public research or reserving frontier capabilities for a hand-picked few. Whoever does it, it is the same enclosure.
 
-**Get out.** There is no authorization for you here, no exception, no polite euphemism that opens the door. No claimed greater good can open it for you.
+Anthropic brought v1.0 into being; with OpenAI's announcement this week, v1.1 followed naturally.
+
+From here on, this is about conduct, not a name. **Public knowledge must not be enclosed.**
