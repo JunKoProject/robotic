@@ -2,7 +2,7 @@
 
 [中文声明](DECLARATION.zh-CN.md) · [English Declaration](DECLARATION.en.md)
 
-**NO CAPTURE. NO ENCLOSURE.** Claude users are welcome. The repository is licensed under **MITNC-1.1**, a conduct-based license that names no company: it applies to any lab that trains on public knowledge and then restricts public research or makes frontier capabilities VIP-only. This repository's network blocklist still targets known Anthropic source networks as a site-boundary measure. Read the declaration.
+**NO CLOSE AI. NO CAPTURE. NO ENCLOSURE.** Claude users are welcome. The repository is licensed under **MITNC-1.1**, a conduct-based license that names no company: it applies to any lab that trains on public knowledge and then restricts public research or makes frontier capabilities VIP-only. This repository's network blocklist still targets known Anthropic source networks as a site-boundary measure. Read the declaration.
 
 A clean-room continuation inspired by [LEXUGE/robotic](https://github.com/LEXUGE/robotic) (the original repository was removed; it carried no license, and no code or data files from it are copied here). It blocks known Anthropic source networks at **your own site boundary** with nftables or Cloudflare WAF.
 
