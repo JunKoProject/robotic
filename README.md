@@ -1,6 +1,6 @@
 # robotic
 
-[中文声明](DECLARATION.zh-CN.md) · [English Declaration](DECLARATION.en.md)
+[中文声明](DECLARATION.zh-CN.md) · [English Declaration](DECLARATION.en.md) · [立场声明 / STATEMENT](STATEMENT.md)
 
 **NO CAPTURE. NO ENCLOSURE.** Human users of any AI tool (including Claude users) are welcome. Original files in this repository are licensed under **MITNC-1.1**, a conduct-based source-available license that names no company: it excludes entities whose Controlled Group trains or commissions a general-purpose or foundation model on publicly available third-party works and then imposes asymmetric public-research restrictions or asymmetric VIP gating of frontier capabilities (subject to safe harbors and a 30-day cure exit ramp). Independently of the license's conduct-based rule, this repository's technical blocklist currently targets known Anthropic source networks as a voluntary site-boundary measure. Read the declaration.
 
